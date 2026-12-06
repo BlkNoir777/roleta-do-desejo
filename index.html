@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10090d">
+<title>Roleta do Desejo 2.0</title>
+<style>
+:root{--bg:#10090d;--panel:#1b1118;--panel2:#24151e;--line:#49303d;--red:#e64d70;--pink:#ff9aaf;--muted:#c4adb7;--white:#fff8fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#351522 0,#10090d 55%);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(920px,100%);margin:auto;padding:24px 16px 56px}
+header{text-align:center;padding:22px 0 18px} .eyebrow{color:var(--pink);letter-spacing:.22em;font-size:.72rem;font-weight:800}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.02;margin:10px 0;background:linear-gradient(90deg,#fff,#ff9aaf);color:transparent;background-clip:text}
+.subtitle{color:var(--muted);margin:0 auto;max-width:600px}
+.card{background:linear-gradient(145deg,rgba(39,23,32,.97),rgba(23,14,20,.97));border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 18px 50px #0005}
+h2{font-size:1.15rem;margin:0 0 12px}label{display:block;color:var(--muted);font-size:.88rem;margin:12px 0 6px}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#100a0e;color:white;font:inherit;outline:none}
+input:focus{border-color:var(--pink)}button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(100deg,#b92e53,#ef5d7d);color:white;font-weight:800;font-size:.96rem;cursor:pointer}
+button.secondary{background:#34212c;border:1px solid #604052;color:#ffe8ef}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:.8rem}.status{padding:10px 12px;background:#120c10;border:1px solid var(--line);border-radius:10px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}
+.players{display:flex;gap:8px;flex-wrap:wrap}.player{background:#34212c;border:1px solid #604052;padding:8px 12px;border-radius:999px;font-size:.9rem}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.roomcode{font-weight:900;letter-spacing:.12em;color:var(--pink)}
+.wheel{width:min(280px,70vw);aspect-ratio:1;margin:18px auto;border-radius:50%;border:8px solid #5b263a;background:repeating-conic-gradient(from -8deg,#321522 0deg 30deg,#4b1c30 30deg 60deg);display:grid;place-items:center;box-shadow:0 0 35px #e64d7040,inset 0 0 0 5px #170d12}
+.wheelcore{width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#3c1727,#170d12);border:2px solid #a74460;display:grid;place-items:center;text-align:center;padding:10px}
+.wheelcore strong{font-size:2.6rem;color:#ff9aaf;line-height:1}.wheelcore span{font-size:.72rem;color:#e8c8d3;letter-spacing:.12em}
+.mission{background:#100a0e;border:1px solid #704052;border-radius:16px;padding:18px;margin-top:14px}
+.tag{display:inline-block;border-radius:999px;padding:4px 9px;background:#542238;color:#ffdce6;font-size:.75rem;font-weight:800;letter-spacing:.05em}
+.mission p{font-size:1.15rem;font-weight:650;margin:12px 0 0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}.num{padding:10px 0;background:#2a1922;border:1px solid #563344;border-radius:9px;text-align:center;color:#ffe8ef}.num.used{opacity:.25;text-decoration:line-through}
+details summary{cursor:pointer;color:var(--pink);font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#100a0e;padding:12px;border-radius:10px;color:#f7dce5}
+footer{text-align:center;color:#987f8b;font-size:.78rem;padding:20px}
+@media(max-width:520px){main{padding:12px}.card{padding:16px}.grid{grid-template-columns:repeat(6,1fr);gap:5px}.num{padding:8px 0;font-size:.88rem}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">EDIÇÃO PARA DOIS • 18+</div><h1>ROLETA DO DESEJO</h1><p class="subtitle">36 escolhas, quatro rodadas e uma sala só de vocês.</p></header>
+
+<section id="setup" class="card">
+<h2>✨ Preparar a sala</h2>
+<p class="muted tiny">Digite seu apelido. Para jogar em dois celulares, configure o Firebase uma única vez e compartilhe o link da sala.</p>
+<label for="nickname">Seu apelido</label><input id="nickname" maxlength="22" placeholder="Como quer aparecer no jogo?">
+<div class="actions"><button id="createBtn">Criar sala privada</button><button id="joinBtn" class="secondary">Entrar na sala do link</button></div>
+<div id="setupStatus" class="status">Ainda não conectado. Configure o Firebase abaixo para ativar o modo compartilhado.</div>
+<details style="margin-top:18px"><summary>Configuração gratuita do Firebase (necessária)</summary>
+<p class="muted tiny">1. Crie um projeto em <b>console.firebase.google.com</b> e adicione um app Web (&lt;/&gt;).<br>2. Em Authentication → Sign-in method, ative <b>Anonymous</b>.<br>3. Em Realtime Database, crie um banco de dados e escolha a região mais próxima.<br>4. Copie os dados do objeto <code>firebaseConfig</code> e cole nos campos abaixo.<br>5. Em Realtime Database → Rules, publique as regras indicadas no arquivo LEIA-ME.</p>
+<label>API Key</label><input id="apiKey" placeholder="AIza...">
+<label>Auth Domain</label><input id="authDomain" placeholder="seu-projeto.firebaseapp.com">
+<label>Database URL</label><input id="databaseURL" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+<label>Project ID</label><input id="projectId" placeholder="seu-projeto">
+<label>App ID</label><input id="appId" placeholder="1:...:web:...">
+<button id="saveConfig" style="width:100%;margin-top:14px">Salvar configuração e conectar</button>
+</details>
+</section>
+
+<section id="game" class="hidden">
+<div class="card">
+<div class="topline"><div><div class="eyebrow">SALA PRIVADA</div><div class="roomcode" id="roomCode"></div></div><button id="shareBtn" class="secondary">Compartilhar link</button></div>
+<div id="connection" class="status">Conectando...</div>
+<h2 style="margin-top:18px">Quem está na sala?</h2><div id="players" class="players"></div>
+</div>
+<div class="card">
+<div class="topline"><h2>🎰 A roleta</h2><span class="muted tiny" id="progress">0/36 missões</span></div>
+<div class="wheel"><div class="wheelcore"><strong id="wheelNumber">?</strong><span>BOA SORTE</span></div></div>
+<div class="actions"><button id="spinBtn">Sortear missão</button><button id="revealBtn" class="secondary" disabled>Revelar missão</button></div>
+<div id="missionBox" class="mission hidden"><span class="tag" id="missionTag">MISSÃO</span><p id="missionText"></p><div class="actions"><button id="completeBtn">Concluir missão</button><button id="passBtn" class="secondary">Passar com respeito</button></div></div>
+</div>
+<div class="card"><h2>🃏 Cartas especiais</h2><p class="muted tiny">Cada pessoa pode usar cada carta uma vez. Combinem o efeito antes de aplicar.</p><div class="grid" style="grid-template-columns:repeat(2,1fr)">
+<button class="secondary special" data-card="Inversão">😈 Inversão</button><button class="secondary special" data-card="Intensidade">🔥 Intensidade</button><button class="secondary special" data-card="Revanche">💋 Revanche</button><button class="secondary special" data-card="Cumplicidade">❤️ Cumplicidade</button></div><div id="specialStatus" class="status">Nenhuma carta usada ainda.</div></div>
+<div class="card"><h2>📍 Números da roleta</h2><div id="numbers" class="grid"></div></div>
+<div class="card"><h2>❤️ Acordo do casal</h2><p class="muted tiny">Qualquer pessoa pode pausar ou encerrar a brincadeira. Passar não exige justificativa. Fotos e áudios são opcionais; não compartilhem conteúdo íntimo sem consentimento explícito.</p><button id="leaveBtn" class="secondary">Sair desta sala neste aparelho</button></div>
+</section>
+<footer>ROLETA DO DESEJO 2.0 • Feito para jogar com respeito, confiança e bom humor.</footer>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,set,update,onValue,get} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const missions=[
+["CONFISSÃO","Qual pensamento mais atrevido já teve sobre mim?"],
+["DESAFIO","Envie um áudio de 20 segundos dizendo o que mais deseja em um encontro romântico comigo."],
+["CONFISSÃO","Qual detalhe da minha aparência mais chama sua atenção?"],
+["ESCOLHA","Prefere um beijo demorado ou uma noite inteira de carinho? Explique."],
+["DESAFIO","Escreva uma mensagem de sedução como se estivéssemos no primeiro encontro."],
+["FANTASIA","Qual experiência a dois tem curiosidade de experimentar?"],
+["CONFISSÃO","Já quis me surpreender com alguma atitude inesperada? Qual?"],
+["DESAFIO","Envie uma foto com uma expressão misteriosa ou provocante, se quiser."],
+["ESCOLHA","Prefere tomar a iniciativa ou ser surpreendido(a)?"],
+["FANTASIA","Descreva seu encontro perfeito, do começo ao fim."],
+["DESAFIO","Grave um áudio sussurrando três coisas que adora em mim."],
+["CONFISSÃO","Qual elogio meu faz você perder a pose?"],
+["ESCOLHA","Beijo no pescoço ou abraço por trás?"],
+["FANTASIA","Existe algum cenário romântico que gostaria de experimentar comigo?"],
+["DESAFIO","Escreva uma mensagem que me faria querer reservar a noite só para nós."],
+["CONFISSÃO","Qual momento nosso mais despertou vontade de estar pertinho?"],
+["ESCOLHA","Uma noite planejada ou uma aventura espontânea?"],
+["DESAFIO","Faça três elogios: um sobre aparência, um sobre personalidade e um sobre nossa conexão."],
+["FANTASIA","Qual novidade gostaria de trazer para nossa vida a dois?"],
+["CONFISSÃO","Existe algo que tem vergonha de pedir, mas gostaria de conversar comigo?"],
+["DESAFIO","Escolha uma música para o clima de um encontro nosso e explique."],
+["ESCOLHA","Luzes apagadas ou iluminação baixa e romântica?"],
+["CONFISSÃO","Qual lembrança nossa gostaria de reviver?"],
+["DESAFIO","Envie uma mensagem usando apenas cinco palavras para me conquistar."],
+["FANTASIA","Qual surpresa inesquecível prepararia exclusivamente para nós?"],
+["CONFISSÃO","Qual atitude minha mais desperta sua admiração e atração?"],
+["DESAFIO","Descreva um beijo nosso em câmera lenta, usando palavras."],
+["ESCOLHA","Uma noite de conversas íntimas ou de beijos e carinhos?"],
+["FANTASIA","Qual desejo ainda não realizado gostaria de conversar comigo?"],
+["DESAFIO","Diga algo que gostaria que eu fizesse mais vezes na nossa intimidade."],
+["CONFISSÃO","Qual foi sua primeira impressão sobre mim e o que mudou?"],
+["DESAFIO","Crie um convite irresistível para nosso próximo encontro."],
+["ESCOLHA","Prefere surpreender ou ser surpreendido(a) com uma experiência romântica?"],
+["FANTASIA","Se pudéssemos experimentar algo novo juntos, o que escolheria?"],
+["DESAFIO","Conte em áudio como transformaria um encontro comum em uma noite especial."],
+["GRANDE FINAL","Revele um desejo que gostaria de realizar comigo e proponha um plano para torná-lo realidade."]
+];
+const $=id=>document.getElementById(id);
+let app,auth,db,user,roomId,roomRef,roomData={},unsubscribe=null,selected=null;
+const roomFromUrl=()=>new URLSearchParams(location.hash.slice(1)).get("room");
+const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const configFields=["apiKey","authDomain","databaseURL","projectId","appId"];
+function config(){return Object.fromEntries(configFields.map(k=>[k,$(k).value.trim()]))}
+function loadConfig(){try{const c=JSON.parse(localStorage.getItem("roletaFirebase")||"{}");configFields.forEach(k=>$(k).value=c[k]||"")}catch{}}
+function status(t){$("setupStatus").textContent=t}
+async function connect(){
+ const c=config();if(configFields.some(k=>!c[k]))throw Error("Preencha todos os campos do Firebase.");
+ localStorage.setItem("roletaFirebase",JSON.stringify(c));
+ if(!app){app=initializeApp(c);auth=getAuth(app);db=getDatabase(app);user=await signInAnonymously(auth)}
+ else if(!user){user=auth.currentUser||await new Promise((resolve,reject)=>{const unsub=onAuthStateChanged(auth,u=>{unsub();u?resolve(u):reject(Error("Não foi possível autenticar."))})})}
+ return user;
+}
+function showGame(){ $("setup").classList.add("hidden");$("game").classList.remove("hidden");$("roomCode").textContent=roomId; }
+function render(data){
+ roomData=data||{};const players=roomData.players||{};
+ $("players").innerHTML=Object.values(players).map(p=>`<span class="player">${escapeHtml(p.name||"Jogador")}</span>`).join("")||'<span class="muted tiny">Aguardando participante...</span>';
+ const used=roomData.used||[];$("progress").textContent=`${used.length}/36 missões`;
+ $("numbers").innerHTML=missions.map((m,i)=>`<div class="num ${used.includes(i)?"used":""}">${i+1}</div>`).join("");
+ const current=roomData.current;
+ $("wheelNumber").textContent=current===null||current===undefined?"?":String(current+1);
+ if(current!==null&&current!==undefined){$("missionBox").classList.remove("hidden");$("missionTag").textContent=missions[current][0];$("missionText").textContent=missions[current][1];$("revealBtn").disabled=true;$("missionText").dataset.revealed="1"}
+ else {$("missionBox").classList.add("hidden");$("revealBtn").disabled=true}
+ $("specialStatus").textContent=(roomData.specials||[]).length?`Cartas utilizadas: ${(roomData.specials||[]).join(", ")}`:"Nenhuma carta usada ainda.";
+ $("connection").textContent="Sincronizado: as alterações desta sala aparecem para os participantes conectados.";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function enterRoom(id,name,create=false){
+ await connect();roomId=id;roomRef=ref(db,"rooms/"+roomId);
+ const snap=await get(roomRef);
+ if(create){await set(roomRef,{createdAt:Date.now(),players:{},used:[],current:null,specials:[]})}
+ else if(!snap.exists())throw Error("Sala não encontrada. Confira o link ou o código.");
+ await update(ref(db,`rooms/${roomId}/players/${user.uid}`),{name:name,joinedAt:Date.now()});
+ history.replaceState(null,"",location.pathname+location.search+"#room="+roomId);
+ showGame();if(unsubscribe)unsubscribe();unsubscribe=onValue(roomRef,s=>render(s.val()));
+}
+$("saveConfig").onclick=async()=>{try{await connect();status("Conectado ao Firebase! Agora você pode criar uma sala ou abrir um link recebido.")}catch(e){status(e.message)}};
+$("createBtn").onclick=async()=>{try{const n=$("nickname").value.trim();if(!n)throw Error("Digite seu apelido.");await enterRoom(makeCode(),n,true)}catch(e){status(e.message)}};
+$("joinBtn").onclick=async()=>{try{const n=$("nickname").value.trim(),id=roomFromUrl();if(!n)throw Error("Digite seu apelido.");if(!id)throw Error("Abra o link de convite da sala primeiro.");await enterRoom(id,n,false)}catch(e){status(e.message)}};
+$("spinBtn").onclick=async()=>{if(!roomRef)return;const used=roomData.used||[];const choices=missions.map((_,i)=>i).filter(i=>!used.includes(i));if(!choices.length){alert("Todas as missões foram usadas! Reinicie a sala para jogar novamente.");return}const pick=choices[Math.floor(Math.random()*choices.length)];await update(roomRef,{current:pick});};
+$("revealBtn").onclick=()=>{};
+$("completeBtn").onclick=async()=>{if(selected===null&&roomData.current!==null){const used=[...(roomData.used||[]),roomData.current];await update(roomRef,{used,current:null})}};
+$("passBtn").onclick=async()=>{if(roomData.current!==null)await update(roomRef,{current:null})};
+$("shareBtn").onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);$("connection").textContent="Link copiado! Envie para sua parceira no WhatsApp."}catch{$("connection").textContent=url}};
+document.querySelectorAll(".special").forEach(b=>b.onclick=async()=>{const card=b.dataset.card;const used=roomData.specials||[];if(used.includes(card)){alert("Essa carta já foi usada nesta sala.");return}await update(roomRef,{specials:[...used,card]})});
+$("leaveBtn").onclick=()=>{if(unsubscribe)unsubscribe();location.href=location.pathname+location.search};
+loadConfig();
+if(roomFromUrl()){$("setupStatus").textContent="Você recebeu um convite! Digite seu apelido e toque em Entrar na sala do link."}
+</script>
+</body></html>
